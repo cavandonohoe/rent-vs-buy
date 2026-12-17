@@ -1,4 +1,4 @@
-name: Deploy to shinyapps.io
+name: Deploy to Posit Connect Cloud
 
 on:
   push:
@@ -22,11 +22,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SHINYAPPS_NAME: ${{ secrets.SHINYAPPS_NAME }}
-      SHINYAPPS_TOKEN: ${{ secrets.SHINYAPPS_TOKEN }}
-      SHINYAPPS_SECRET: ${{ secrets.SHINYAPPS_SECRET }}
+      # Connect Cloud client credentials come from
+      # https://login.posit.cloud/identity/credentials ("Use with: Connect
+      # Cloud"). The content ID is the UUID in the migrated app's URL
+      # (https://connect.posit.cloud/<account>/content/<content-id>).
+      RSCONNECT_CLIENT_ID: ${{ secrets.RSCONNECT_CLIENT_ID }}
+      RSCONNECT_CLIENT_SECRET: ${{ secrets.RSCONNECT_CLIENT_SECRET }}
+      RSCONNECT_USERNAME: ${{ vars.RSCONNECT_USERNAME }}
+      CONNECT_CONTENT_ID: ${{ vars.CONNECT_CONTENT_ID }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Verify secrets and variables present
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -z "${RSCONNECT_CLIENT_ID:-}" ] && missing="$missing RSCONNECT_CLIENT_ID"
+          [ -z "${RSCONNECT_CLIENT_SECRET:-}" ] && missing="$missing RSCONNECT_CLIENT_SECRET"
+          [ -z "${RSCONNECT_USERNAME:-}" ] && missing="$missing RSCONNECT_USERNAME"
+          [ -z "${CONNECT_CONTENT_ID:-}" ] && missing="$missing CONNECT_CONTENT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required secrets/variables:$missing"
+            exit 1
+          fi
 
       - uses: r-lib/actions/setup-r@v2
 
@@ -76,25 +94,33 @@ jobs:
             cat("done rewriting DESCRIPTION files\n")
           '
 
-      - name: Configure rsconnect
-        run: |
-          Rscript -e '
-            rsconnect::setAccountInfo(
-              name = Sys.getenv("SHINYAPPS_NAME"),
-              token = Sys.getenv("SHINYAPPS_TOKEN"),
-              secret = Sys.getenv("SHINYAPPS_SECRET")
-            )
-          '
-
+      # rsconnect needs a deployment record carrying the Connect Cloud content
+      # ID, or it publishes a second, separate item instead of updating the
+      # migrated app. migrateToConnectCloud() rebuilds the record from the ID.
       - name: Deploy
         run: |
           Rscript -e '
             options(repos = c(CRAN = "https://cloud.r-project.org"))
+            stopifnot(packageVersion("rsconnect") >= "1.11.0")
+            user <- Sys.getenv("RSCONNECT_USERNAME")
+            id <- Sys.getenv("CONNECT_CONTENT_ID")
+            rsconnect::connectCloudClientCredentials(
+              clientId = Sys.getenv("RSCONNECT_CLIENT_ID"),
+              clientSecret = Sys.getenv("RSCONNECT_CLIENT_SECRET"),
+              accountName = user,
+              name = NULL
+            )
+            rsconnect::migrateToConnectCloud(
+              ".",
+              contentId = id,
+              appName = "rent-vs-buy"
+            )
             rsconnect::deployApp(
               appDir = ".",
-              appName = "rent-vs-buy",
-              account = Sys.getenv("SHINYAPPS_NAME"),
-              server = "shinyapps.io",
+              appId = id,
+              account = user,
+              server = "connect.posit.cloud",
               forceUpdate = TRUE
             )
+            rsconnect::removeAccount(name = user, server = "connect.posit.cloud")
           '
