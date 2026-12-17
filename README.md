@@ -1,10 +1,9 @@
 # Rent vs. Buy Calculator
 
-[![Deploy to shinyapps.io](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml/badge.svg)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml)
+[![Deploy to Connect Cloud](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml/badge.svg)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml)
 [![R tests](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/test.yml/badge.svg)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/test.yml)
-[![shinyapps.io usage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcavandonohoe%2Frent-vs-buy%2Fbadges%2Fbadge%2Fusage.json)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/usage.yml)
 
-**Live app:** [cavandonohoe.shinyapps.io/rent-vs-buy](https://cavandonohoe.shinyapps.io/rent-vs-buy/)
+**Live app:** [cavandonohoe.shinyapps.io/rent-vs-buy](https://cavandonohoe.shinyapps.io/rent-vs-buy/) (redirects to Posit Connect Cloud once the migration is finalized)
 
 [![Screenshot of the Rent vs. Buy calculator showing the verdict, breakeven cards, and net-worth-over-time chart](man/figures/screenshot.png)](https://cavandonohoe.shinyapps.io/rent-vs-buy/)
 
@@ -70,14 +69,15 @@ Rscript -e 'shiny::runApp("app.R")'
 install.packages(c("shiny", "bslib", "shinyWidgets", "ggplot2", "scales", "jsonlite"))
 ```
 
-## Deploy to shinyapps.io
+## Deploy to Posit Connect Cloud
 
-Pushes to `main` that touch `app.R` auto-deploy via the [Deploy workflow](.github/workflows/deploy.yml). The workflow needs three repo secrets: `SHINYAPPS_NAME`, `SHINYAPPS_TOKEN`, `SHINYAPPS_SECRET`.
+Pushes to `main` that touch `app.R` auto-deploy via the [Deploy workflow](.github/workflows/deploy.yml). The workflow needs two repo secrets, `RSCONNECT_CLIENT_ID` and `RSCONNECT_CLIENT_SECRET` (create them at <https://login.posit.cloud/identity/credentials> with "Use with: Connect Cloud"), and two repo variables: `RSCONNECT_USERNAME` (the Connect Cloud account name) and `CONNECT_CONTENT_ID` (the UUID in the app's `https://connect.posit.cloud/<account>/content/<content-id>` URL).
 
-To deploy manually:
+To deploy manually (rsconnect 1.11.0 or newer), point the local deployment record at the Connect Cloud content first, or `deployApp()` creates a duplicate item instead of updating the app:
 
 ```r
-rsconnect::deployApp(".", appName = "rent-vs-buy", account = "cavandonohoe", server = "shinyapps.io")
+rsconnect::migrateToConnectCloud(".", contentId = "<content-id>", appName = "rent-vs-buy")
+rsconnect::deployApp(".")
 ```
 
 ## What the model does NOT include
