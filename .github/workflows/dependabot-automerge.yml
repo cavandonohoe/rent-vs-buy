@@ -4,14 +4,17 @@ name: Dependabot auto-merge
 # Minor/patch bumps merge on their own; major bumps (including any grouped PR
 # that contains one) and PRs with unparsable versions stay open for review.
 #
-# pull_request_target runs in the base-repo context (secrets available) and
-# this workflow never checks out or executes PR code. It only reads check
-# results and calls the merge API.
+# Runs on pull_request (GitHub blocks pull_request_target on public repos by
+# default as of 2026-12-02). Dependabot pull_request runs get the write
+# permissions declared below. This workflow never checks out or executes PR
+# code. It only reads check results and calls the merge API.
 #
 # Token: tries BOT_PR_TOKEN (a PAT, needed for PRs that edit workflow files
 # and so pushes to main trigger downstream workflows), then GITHUB_TOKEN.
+# Dependabot runs only see Dependabot secrets, so BOT_PR_TOKEN must be saved
+# under Settings > Secrets > Dependabot to be used here.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
