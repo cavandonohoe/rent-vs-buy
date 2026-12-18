@@ -3,9 +3,9 @@
 [![Deploy to Connect Cloud](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml/badge.svg)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/deploy.yml)
 [![R tests](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/test.yml/badge.svg)](https://github.com/cavandonohoe/rent-vs-buy/actions/workflows/test.yml)
 
-**Live app:** [cavandonohoe.shinyapps.io/rent-vs-buy](https://cavandonohoe.shinyapps.io/rent-vs-buy/) (redirects to Posit Connect Cloud once the migration is finalized)
+**Live app:** [cavandonohoe-rent-vs-buy.share.connect.posit.cloud](https://cavandonohoe-rent-vs-buy.share.connect.posit.cloud/) (hosted on Posit Connect Cloud)
 
-[![Screenshot of the Rent vs. Buy calculator showing the verdict, breakeven cards, and net-worth-over-time chart](man/figures/screenshot.png)](https://cavandonohoe.shinyapps.io/rent-vs-buy/)
+[![Screenshot of the Rent vs. Buy calculator showing the verdict, breakeven cards, and net-worth-over-time chart](man/figures/screenshot.png)](https://cavandonohoe-rent-vs-buy.share.connect.posit.cloud/)
 
 An interactive Shiny app that compares the financial outcome of buying a home versus renting and investing the difference. Adjust any assumption and see the impact in real time.
 
